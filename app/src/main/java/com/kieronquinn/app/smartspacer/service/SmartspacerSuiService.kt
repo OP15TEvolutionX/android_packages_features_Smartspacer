@@ -17,7 +17,7 @@ import com.kieronquinn.app.smartspacer.utils.extensions.prepareToLeaveProcess
 import com.topjohnwu.superuser.internal.Utils
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import rikka.shizuku.SystemServiceHelper
+import android.os.ServiceManager
 import kotlin.system.exitProcess
 
 @Suppress("DEPRECATION")
@@ -35,7 +35,7 @@ class SmartspacerSuiService: ISmartspacerSuiService.Stub() {
     private var runningAppObserver: IRunningAppObserver? = null
 
     private val activityManager by lazy {
-        val stub = SystemServiceHelper.getSystemService("activity")
+        val stub = ServiceManager.getService("activity")
         IActivityManager.Stub.asInterface(stub)
     }
 

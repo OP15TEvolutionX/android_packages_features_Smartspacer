@@ -180,7 +180,7 @@ class SystemSmartspaceRepositoryImpl(
         SmartspacerSmartspaceManager(context)
     }
 
-    override val serviceRunning = MutableStateFlow(false)
+    override val serviceRunning = MutableStateFlow(true)
 
     override val homeTargets = combine(
         _homeTargets.asStateFlow(),
@@ -248,11 +248,7 @@ class SystemSmartspaceRepositoryImpl(
         if(smartspaceManager.isAvailable) {
             smartspaceManager.createSmartspaceSessions { surface, targets ->
                 scope.launch(Dispatchers.IO) {
-                    val converted = if (surface == UiSurface.HOMESCREEN) {
-                        targets.map { target -> target.toSmartspaceTarget() }
-                    } else {
-                        targets.map { target -> target.toSmartspaceTarget() }
-                    }
+                    val converted = targets.map { target -> target.toSmartspaceTarget() }
                     when(surface) {
                         UiSurface.HOMESCREEN -> _homeTargets.emit(converted)
                         UiSurface.LOCKSCREEN -> _lockTargets.emit(converted)
@@ -288,38 +284,13 @@ class SystemSmartspaceRepositoryImpl(
     }
 
     override suspend fun setService(): Boolean {
-        return withContext(Dispatchers.IO) {
-            shizuku.runWithService {
-                val killPackages = getLaunchersToKill()
-                it.setSmartspaceService(
-                    SmartspacerSmartspaceService.COMPONENT, user, true, killPackages
-                )
-            } is ShizukuServiceResponse.Success
-        }
+        serviceRunning.emit(true)
+        return true
     }
 
     override suspend fun resetService(onlyIfAvailable: Boolean, killSystemUi: Boolean): Boolean {
-        return withContext(Dispatchers.IO){
-            val default = context.getDefaultSmartspaceComponent()
-            val killPackages = if(killSystemUi) {
-                getLaunchersToKill()
-            }else emptyList()
-            val block = { service: ISmartspacerShizukuService ->
-                if(default != null){
-                    service.setSmartspaceService(default, user, killSystemUi, killPackages)
-                }else{
-                    service.clearSmartspaceService(user, killSystemUi, killPackages)
-                }
-            }
-            val result = if(onlyIfAvailable){
-                shizuku.runWithServiceIfAvailable(block)
-            }else {
-                shizuku.runWithService(block)
-            } is ShizukuServiceResponse.Success
-            serviceRunning.emit(false)
-            setupService()
-            result
-        }
+        serviceRunning.emit(true)
+        return true
     }
 
     private suspend fun getLaunchersToKill(): List<String> {

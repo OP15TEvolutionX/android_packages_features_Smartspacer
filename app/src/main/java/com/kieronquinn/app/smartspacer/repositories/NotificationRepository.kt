@@ -17,7 +17,6 @@ import com.kieronquinn.app.smartspacer.R
 import com.kieronquinn.app.smartspacer.components.notifications.NotificationId
 import com.kieronquinn.app.smartspacer.components.notifications.createNotification
 import com.kieronquinn.app.smartspacer.model.smartspace.NotificationListener
-import com.kieronquinn.app.smartspacer.receivers.StartShizukuActivity
 import com.kieronquinn.app.smartspacer.sdk.callbacks.IResolveIntentCallback
 import com.kieronquinn.app.smartspacer.service.SmartspacerNotificationListenerService
 import com.kieronquinn.app.smartspacer.service.SmartspacerNotificationWidgetService
@@ -232,25 +231,8 @@ class NotificationRepositoryImpl(
 
     @SuppressLint("LaunchActivityFromNotification")
     override fun showShizukuNotification(content: Int) {
-        showNotification(
-            NotificationId.SHIZUKU,
-            NotificationsNotificationChannel.SHIZUKU
-        ) {
-            it.setContentTitle(context.getString(R.string.notification_shizuku_title))
-            it.setContentText(context.getString(content))
-            it.setSmallIcon(R.drawable.ic_warning)
-            it.setOngoing(false)
-            it.setAutoCancel(true)
-            it.setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    NotificationId.SHIZUKU.ordinal,
-                    Intent(context, StartShizukuActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE
-                )
-            )
-            it.setTicker(context.getString(R.string.notification_shizuku_title))
-        }
+        // Privileged system app does not use Shizuku.
+        return
     }
 
     @Suppress("DEPRECATION")

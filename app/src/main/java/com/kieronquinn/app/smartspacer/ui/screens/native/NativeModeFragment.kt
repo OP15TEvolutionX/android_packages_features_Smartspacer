@@ -208,10 +208,11 @@ class NativeModeFragment: BoundFragment<FragmentNativeBinding>(FragmentNativeBin
             }
             is State.Loaded -> {
                 binding.nativeLoading.root.isVisible = false
-                binding.nativeSwitch.isVisible = state.shizukuReady
+                binding.nativeSwitch.isVisible = false
                 binding.nativeLoaded.isVisible = state.shizukuReady
                 binding.nativeShizukuError.isVisible = !state.shizukuReady
-                binding.nativeSwitch.isChecked = state.isEnabled
+                binding.nativeSwitch.isChecked = true
+                binding.nativeSwitch.isEnabled = false
                 binding.nativeSwitchContent.text = state.compatibility.getContent()
                 adapter.items = state.compatibility
                 adapter.notifyDataSetChanged()

@@ -60,7 +60,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import rikka.shizuku.SystemServiceHelper
+import android.os.ServiceManager
 import java.util.concurrent.Executors
 import kotlin.system.exitProcess
 
@@ -130,27 +130,27 @@ class SmartspacerShizukuService: ISmartspacerShizukuService.Stub() {
     }
 
     private val systemSmartspaceManager by lazy {
-        val proxy = SystemServiceHelper.getSystemService("smartspace")
+        val proxy = ServiceManager.getService("smartspace")
         ISmartspaceManager.Stub.asInterface(proxy)
     }
 
     private val launcherApps by lazy {
-        val proxy = SystemServiceHelper.getSystemService("launcherapps")
+        val proxy = ServiceManager.getService("launcherapps")
         ILauncherApps.Stub.asInterface(proxy)
     }
 
     private val activityTaskManager by lazy {
-        val proxy = SystemServiceHelper.getSystemService("activity_task")
+        val proxy = ServiceManager.getService("activity_task")
         IActivityTaskManager.Stub.asInterface(proxy)
     }
 
     private val activityManager by lazy {
-        val stub = SystemServiceHelper.getSystemService("activity")
+        val stub = ServiceManager.getService("activity")
         IActivityManager.Stub.asInterface(stub)
     }
 
     private val userManager by lazy {
-        val proxy = SystemServiceHelper.getSystemService("user")
+        val proxy = ServiceManager.getService("user")
         IUserManager.Stub.asInterface(proxy)
     }
 
@@ -159,7 +159,7 @@ class SmartspacerShizukuService: ISmartspacerShizukuService.Stub() {
     }
 
     private val wifiManager by lazy {
-        val proxy = SystemServiceHelper.getSystemService("wifi")
+        val proxy = ServiceManager.getService("wifi")
         IWifiManager.Stub.asInterface(proxy)
     }
 

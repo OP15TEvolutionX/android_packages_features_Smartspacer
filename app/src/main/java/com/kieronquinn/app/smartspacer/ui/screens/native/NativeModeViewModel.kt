@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import rikka.shizuku.ShizukuProvider
 
 abstract class NativeModeViewModel(scope: CoroutineScope?): BaseViewModel(scope) {
 
@@ -66,7 +65,7 @@ class NativeModeViewModelImpl(
         systemSmartspaceRepository.serviceRunning,
         shizukuServiceRepository.isReady
     ) { compat, running, ready ->
-        val isEnhancedEnabled = settingsRepository.enhancedMode.getSync() && compat.isNotEmpty()
+        val isEnhancedEnabled = compat.isNotEmpty()
         if(isEnhancedEnabled) {
             State.Loaded(ready, running, compat)
         }else{
@@ -75,26 +74,17 @@ class NativeModeViewModelImpl(
     }.stateIn(vmScope, SharingStarted.Eagerly, State.Loading)
 
     override fun onSwitchClicked() {
-        vmScope.launch {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@launch
-            val isRunning = (state.value as? State.Loaded)?.isEnabled ?: return@launch
-            if(isRunning){
-                systemSmartspaceRepository.resetService()
-                settingsRepository.hasUsedNativeMode.set(false)
-            }else{
-                systemSmartspaceRepository.setService()
-            }
-        }
+        // The ROM routes Smartspace sessions to Smartspacer permanently.
     }
 
     override fun onOpenShizukuClicked(context: Context, isSetup: Boolean) {
         vmScope.launch {
             val isInstalled = context.packageManager.isPackageInstalled(
-                ShizukuProvider.MANAGER_APPLICATION_ID
+                "moe.shizuku.privileged.api"
             )
             val intent = if(isInstalled){
                 context.packageManager.getLaunchIntentForPackage(
-                    ShizukuProvider.MANAGER_APPLICATION_ID
+                    "moe.shizuku.privileged.api"
                 )
             }else{
                 getShizukuInstallIntent()

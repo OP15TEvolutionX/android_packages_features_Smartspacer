@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import rikka.shizuku.ShizukuProvider
 
 abstract class EnhancedModeRequestViewModel(scope: CoroutineScope?): BaseViewModel(scope) {
 
@@ -53,35 +52,13 @@ class EnhancedModeRequestViewModelImpl(
 
     private val packageManager = context.packageManager
 
-    override val state = shizukuServiceRepository.isReady.mapLatest {
-        val result = shizukuServiceRepository.runWithService {
-            it.ping()
-        }
-        val state = when(result){
-            is ShizukuServiceResponse.Success -> {
-                settings.enhancedMode.set(true)
-                State.Result(true)
-            }
-            is ShizukuServiceResponse.Failed -> {
-                settings.enhancedMode.set(false)
-                when {
-                    result.reason == FailureReason.PERMISSION_DENIED -> {
-                        State.Result(false)
-                    }
-                    isShizukuInstalled() -> {
-                        State.StartShizuku
-                    }
-                    else -> {
-                        State.Info
-                    }
-                }
-            }
-        }
-        state
-    }.flowOn(Dispatchers.IO).stateIn(vmScope, SharingStarted.Eagerly, State.Requesting)
+    override val state = kotlinx.coroutines.flow.flow<EnhancedModeRequestViewModel.State> {
+        settings.enhancedMode.set(true)
+        emit(EnhancedModeRequestViewModel.State.Result(true))
+    }.stateIn(vmScope, SharingStarted.Eagerly, EnhancedModeRequestViewModel.State.Requesting)
 
     private fun isShizukuInstalled(): Boolean {
-        return packageManager.isPackageInstalled(ShizukuProvider.MANAGER_APPLICATION_ID)
+        return packageManager.isPackageInstalled("moe.shizuku.privileged.api")
     }
 
     override fun onGetShizukuClicked(context: Context, isSetup: Boolean) {
@@ -111,7 +88,7 @@ class EnhancedModeRequestViewModelImpl(
     override fun onOpenShizukuClicked(isSetup: Boolean) {
         vmScope.launch {
             val intent = packageManager.getLaunchIntentForPackage(
-                ShizukuProvider.MANAGER_APPLICATION_ID
+                "moe.shizuku.privileged.api"
             ) ?: return@launch
             if(isSetup) {
                 setupNavigation.navigate(intent)

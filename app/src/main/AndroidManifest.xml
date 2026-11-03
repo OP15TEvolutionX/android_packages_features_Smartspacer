@@ -34,6 +34,13 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <uses-permission android:name="android.permission.MANAGE_SMARTSPACE" />
+    <uses-permission android:name="android.permission.ACCESS_SMARTSPACE" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
+    <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="com.kieronquinn.app.smartspacer.permission.ACCESS_SMARTSPACER_TARGETS" />
     <uses-permission android:name="com.kieronquinn.app.smartspacer.permission.ACCESS_SMARTSPACER_COMPLICATIONS" />
@@ -90,8 +97,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -104,29 +109,12 @@
                 android:resource="@xml/app_shortcuts" />
         </activity>
 
-        <activity
-            android:name=".ui.activities.DummyHomeActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:noHistory="true"
-            android:theme="@style/Theme.Smartspacer">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
 
         <activity
             android:name=".ui.activities.permission.notification.NotificationPermissionActivity"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.Smartspacer" />
 
-        <activity
-            android:name=".ui.activities.permission.accessibility.AccessibilityPermissionActivity"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.Smartspacer" />
 
         <activity
             android:name=".ui.activities.permission.sms.SmsPermissionActivity"
@@ -399,11 +387,6 @@
         <receiver android:name=".receivers.NativeDismissReceiver" />
         <receiver android:name=".receivers.AtAGlanceClickReceiver" />
 
-        <activity android:name=".receivers.StartShizukuActivity"
-            android:theme="@style/Theme.Smartspacer.Transparent"
-            android:excludeFromRecents="true"
-            android:noHistory="true" />
-
         <receiver
             android:name=".widgets.SmartspacerAppWidgetProvider"
             android:exported="false"
@@ -452,28 +435,6 @@
                 android:name="android.service.notification.default_filter_types"
                 android:value="conversations|alerting|ongoing|silent" />
         </service>
-
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
-        <!-- Allows Xposed module to read whether the pref is enabled. Unprotected. -->
-        <provider
-            android:authorities="${applicationId}.xposed"
-            android:name=".providers.SmartspacerXposedSettingsProvider"
-            android:exported="true"
-            tools:ignore="ExportedContentProvider" />
-
-        <!-- Allows instant checking of whether Xposed module is enabled, by running in a new process -->
-        <provider
-            android:authorities="${applicationId}.xposedstate"
-            android:name=".providers.SmartspacerXposedStateProvider"
-            android:process=":xposed"
-            android:exported="false" />
 
         <!-- Built in targets -->
         <provider
@@ -915,20 +876,6 @@
             android:noHistory="true"
             android:theme="@style/Theme.Smartspacer.Transparent"/>
 
-        <service
-            android:name="com.kieronquinn.app.smartspacer.service.SmartspacerAccessibiltyService"
-            android:exported="true"
-            android:foregroundServiceType="specialUse"
-            android:label="@string/accessibility_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibilityservice" />
-        </service>
 
         <service
             android:name=".service.SmartspacerManagerService"
@@ -1019,19 +966,6 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
-
-        <meta-data
-            android:name="xposedmodule"
-            android:value="true"/>
-        <meta-data
-            android:name="xposeddescription"
-            android:value="@string/xposed_desc"/>
-        <meta-data
-            android:name="xposedminversion"
-            android:value="90"/>
-        <meta-data
-            android:name="xposedscope"
-            android:resource="@array/xposed_scope"/>
 
         <activity android:name=".ui.activities.TestActivity"
             android:theme="@style/Theme.Smartspacer"

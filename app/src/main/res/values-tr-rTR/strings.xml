@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="xposed_desc"><b>İsteğe Bağlı</b>: Google Keşfet yerine Genişletilmiş Smartspace\'i kullanabilmek için bu modülü başlatıcınızda veya başlatıcınızın Google Akışı eklentisinde etkinleştirin. Ayrıca Smartspacer\'ın Genişletilmiş Smartspace ayarlarından da bu seçeneği açmalısınız.</string>
     <string name="dummy_home_content">Bu ekran, bazı Smartspacer eklentilerinin hatalı kurgulanmış widget\'larını idare edebilmek için geçici bir çözüm olarak bulunuyor.\n\nSmartspacer tek başına bir başlatıcı işlevi göremez; lütfen başka bir başlatıcı seçin.</string>
     <string name="dummy_home_open_settings">Ayarları Aç</string>
     <string name="notification_service">Smartspacer Bildirim Hizmeti</string>

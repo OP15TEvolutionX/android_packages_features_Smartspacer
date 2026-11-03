@@ -7,14 +7,19 @@ plugins {
     id 'com.google.android.libraries.mapsplatform.secrets-gradle-plugin'
     id 'dev.rikka.tools.refine'
     id 'com.google.protobuf'
-    id 'com.google.gms.google-services'
-    id 'com.google.firebase.crashlytics'
+    id 'com.google.gms.google-services' apply false
+    id 'com.google.firebase.crashlytics' apply false
 }
 
+// Local ROM builds do not have the upstream Firebase project configuration.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+}
 apply plugin: 'com.google.android.gms.oss-licenses-plugin'
 
-def tagName = '1.11.5'
-def tagCode = 1115
+def tagName = '9.99.99'
+def tagCode = 1000006
 
 android {
     compileSdkVersion 37
@@ -27,6 +32,7 @@ android {
         versionName tagName
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "boolean", "APP_UPDATE_CHECK_ENABLED", "false"
         buildConfigField "String", "TAG_NAME", "\"${tagName}\""
     }
 
@@ -120,11 +126,6 @@ dependencies {
     implementation 'com.github.KieronQuinn:MonetCompat:0.4.1'
     implementation 'com.google.code.gson:gson:2.15.0'
 
-    //Shizuku for Shell service
-    def shizuku_version = '13.1.5'
-    implementation "dev.rikka.shizuku:api:$shizuku_version"
-    implementation "dev.rikka.shizuku:provider:$shizuku_version"
-
     def libsuVersion = '6.0.0'
     implementation "com.github.topjohnwu.libsu:core:${libsuVersion}"
     implementation "com.github.topjohnwu.libsu:service:${libsuVersion}"
@@ -173,8 +174,6 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
 
-    //Xposed for Discover replacement
-    compileOnly("de.robv.android.xposed:api:82")
 
     //Blur implementation
     implementation "com.github.Dimezis:BlurView:version-3.2.0"

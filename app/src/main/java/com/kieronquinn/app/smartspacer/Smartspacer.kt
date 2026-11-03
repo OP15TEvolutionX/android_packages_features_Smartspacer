@@ -314,7 +314,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.lsposed.hiddenapibypass.HiddenApiBypass
-import rikka.sui.Sui
 import java.time.LocalDate
 
 class Smartspacer: Application(), Configuration.Provider {
@@ -383,7 +382,7 @@ class Smartspacer: Application(), Configuration.Provider {
         single { SmartspacerDatabase.getDatabase(get()) }
         single<WidgetRepository> { WidgetRepositoryImpl(get(), get()) }
         single<GrantRepository>(createdAtStart = true) { GrantRepositoryImpl(get()) }
-        single<AccessibilityRepository> { AccessibilityRepositoryImpl() }
+        single<AccessibilityRepository> { AccessibilityRepositoryImpl(get()) }
         single<GoogleWeatherRepository> { GoogleWeatherRepositoryImpl() }
         single<AtAGlanceRepository> { AtAGlanceRepositoryImpl() }
         single<CompatibilityRepository>(createdAtStart = true) { CompatibilityRepositoryImpl(get(), get(), get(), get(), get()) }
@@ -542,7 +541,6 @@ class Smartspacer: Application(), Configuration.Provider {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
         HiddenApiBypass.addHiddenApiExemptions("")
-        Sui.init(packageName)
         if(isSafeMode()) return
         startKoin {
             androidContext(base)
